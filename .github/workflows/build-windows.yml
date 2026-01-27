@@ -1,0 +1,56 @@
+name: Build Windows EXE
+
+on:
+  # 手动触发
+  workflow_dispatch:
+  # 或者在推送 tag 时自动触发
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build with PyInstaller
+        run: |
+          python -m PyInstaller --name "财务报表填充工具" --windowed --noconfirm --clean --hidden-import customtkinter --hidden-import pandas --hidden-import openpyxl --hidden-import numpy --hidden-import tksheet --exclude-module scipy --exclude-module matplotlib --exclude-module PIL --exclude-module PyQt5 --exclude-module PyQt6 --exclude-module PySide6 --exclude-module IPython --exclude-module jupyter --exclude-module notebook --exclude-module pytest --exclude-module sphinx --exclude-module sqlalchemy --collect-all customtkinter --add-data "src;src" src/main.py
+
+      - name: Create ZIP archive
+        run: |
+          cd dist
+          Compress-Archive -Path "财务报表填充工具" -DestinationPath "财务报表填充工具-Windows.zip"
+        shell: pwsh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 财务报表填充工具-Windows
+          path: dist/财务报表填充工具-Windows.zip
+          retention-days: 30
+
+      # 如果是 tag 触发，则创建 Release
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: dist/财务报表填充工具-Windows.zip
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
