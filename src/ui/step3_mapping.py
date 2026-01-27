@@ -14,6 +14,24 @@ try:
 except ImportError:
     Sheet = None
 
+
+def get_dpi_scale():
+    """获取系统 DPI 缩放比例（相对于标准 96 DPI）"""
+    if sys.platform == 'win32':
+        try:
+            import ctypes
+            # 获取屏幕 DPI
+            user32 = ctypes.windll.user32
+            user32.SetProcessDPIAware()
+            dc = user32.GetDC(0)
+            gdi32 = ctypes.windll.gdi32
+            dpi = gdi32.GetDeviceCaps(dc, 88)  # LOGPIXELSX = 88
+            user32.ReleaseDC(0, dc)
+            return dpi / 96.0  # 标准 DPI 是 96
+        except Exception:
+            return 1.25  # Windows 默认假设 125% 缩放
+    return 1.0  # Mac/Linux 通常是 1.0
+
 from ..core.mapping import (
     get_word_tables,
     get_excel_sheets,
@@ -36,11 +54,10 @@ class Step3MappingFrame(ctk.CTkFrame):
         self.sheet = None
         self._column_widths_initialized = False  # 标记列宽是否已初始化
 
-        # Windows 上使用更大的行高（解决 DPI 缩放问题）
-        if sys.platform == 'win32':
-            self._row_height = 38
-        else:
-            self._row_height = 28
+        # 根据 DPI 缩放比例动态计算行高
+        self._dpi_scale = get_dpi_scale()
+        base_row_height = 26  # 基础行高（96 DPI 下）
+        self._row_height = int(base_row_height * self._dpi_scale)
 
         self._create_widgets()
 
@@ -138,15 +155,16 @@ class Step3MappingFrame(ctk.CTkFrame):
         # 创建 tksheet
         # 注意：第5列(索引4)是隐藏的完整路径列，用于保存原始Word路径
         if Sheet:
-            # Windows 上使用更大的字体（解决 DPI 缩放问题）
+            # 根据平台和 DPI 缩放动态计算字体和尺寸
             if sys.platform == 'win32':
                 font_name = "Microsoft YaHei"
-                font_size = 12
-                row_idx_width = 60
             else:
                 font_name = "Arial"
-                font_size = 12
-                row_idx_width = 50
+
+            # 基础字体大小 11，根据 DPI 缩放
+            base_font_size = 11
+            font_size = int(base_font_size * self._dpi_scale)
+            row_idx_width = int(50 * self._dpi_scale)
 
             self.sheet = Sheet(
                 self.sheet_frame,
@@ -210,14 +228,15 @@ class Step3MappingFrame(ctk.CTkFrame):
         )
 
     def _set_column_widths(self):
-        """设置默认列宽（仅首次）"""
+        """设置默认列宽（仅首次），根据 DPI 缩放"""
         if not self.sheet or self._column_widths_initialized:
             return
 
-        self.sheet.column_width(column=0, width=350)
-        self.sheet.column_width(column=1, width=180)
-        self.sheet.column_width(column=2, width=180)
-        self.sheet.column_width(column=3, width=100)
+        scale = self._dpi_scale
+        self.sheet.column_width(column=0, width=int(350 * scale))
+        self.sheet.column_width(column=1, width=int(180 * scale))
+        self.sheet.column_width(column=2, width=int(180 * scale))
+        self.sheet.column_width(column=3, width=int(100 * scale))
         # 隐藏第5列（完整路径列）- 设置宽度为0
         self.sheet.column_width(column=4, width=0)
         self._column_widths_initialized = True
