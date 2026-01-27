@@ -36,6 +36,12 @@ class Step3MappingFrame(ctk.CTkFrame):
         self.sheet = None
         self._column_widths_initialized = False  # 标记列宽是否已初始化
 
+        # Windows 上使用更大的行高（解决 DPI 缩放问题）
+        if sys.platform == 'win32':
+            self._row_height = 38
+        else:
+            self._row_height = 28
+
         self._create_widgets()
 
     def _create_widgets(self):
@@ -132,16 +138,14 @@ class Step3MappingFrame(ctk.CTkFrame):
         # 创建 tksheet
         # 注意：第5列(索引4)是隐藏的完整路径列，用于保存原始Word路径
         if Sheet:
-            # Windows 上使用更大的字体和行高（解决 DPI 缩放问题）
+            # Windows 上使用更大的字体（解决 DPI 缩放问题）
             if sys.platform == 'win32':
-                font_size = 13
-                header_font_size = 13
-                row_height = 32
-                row_idx_width = 55
-            else:
+                font_name = "Microsoft YaHei"
                 font_size = 12
-                header_font_size = 12
-                row_height = 28
+                row_idx_width = 60
+            else:
+                font_name = "Arial"
+                font_size = 12
                 row_idx_width = 50
 
             self.sheet = Sheet(
@@ -149,9 +153,10 @@ class Step3MappingFrame(ctk.CTkFrame):
                 headers=["Word表格路径", "Excel文件名", "Sheet名", "匹配状态", "_full_path"],
                 show_row_index=True,
                 row_index_width=row_idx_width,
-                font=("Microsoft YaHei" if sys.platform == 'win32' else "Arial", font_size, "normal"),
-                header_font=("Microsoft YaHei" if sys.platform == 'win32' else "Arial", header_font_size, "bold"),
-                default_row_height=row_height,
+                font=(font_name, font_size, "normal"),
+                header_font=(font_name, font_size, "bold"),
+                default_row_height=self._row_height,
+                default_header_height=self._row_height + 4,
             )
             self.sheet.pack(fill="both", expand=True)
 
@@ -391,6 +396,10 @@ class Step3MappingFrame(ctk.CTkFrame):
         # 更新表格（不重置列宽）
         self.sheet.set_sheet_data(rows, reset_col_positions=False)
         self._set_column_widths()  # 只在首次设置默认列宽
+
+        # 强制设置所有行高（解决 Windows DPI 问题）
+        if rows:
+            self.sheet.set_all_row_heights(self._row_height)
 
         self._update_stats()
 
