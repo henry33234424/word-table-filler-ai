@@ -7,6 +7,7 @@
 import customtkinter as ctk
 from tkinter import messagebox
 import threading
+import sys
 
 try:
     from tksheet import Sheet
@@ -131,14 +132,26 @@ class Step3MappingFrame(ctk.CTkFrame):
         # 创建 tksheet
         # 注意：第5列(索引4)是隐藏的完整路径列，用于保存原始Word路径
         if Sheet:
+            # Windows 上使用更大的字体和行高（解决 DPI 缩放问题）
+            if sys.platform == 'win32':
+                font_size = 13
+                header_font_size = 13
+                row_height = 32
+                row_idx_width = 55
+            else:
+                font_size = 12
+                header_font_size = 12
+                row_height = 28
+                row_idx_width = 50
+
             self.sheet = Sheet(
                 self.sheet_frame,
                 headers=["Word表格路径", "Excel文件名", "Sheet名", "匹配状态", "_full_path"],
                 show_row_index=True,
-                row_index_width=50,
-                font=("Arial", 12, "normal"),
-                header_font=("Arial", 12, "bold"),
-                default_row_height=28,
+                row_index_width=row_idx_width,
+                font=("Microsoft YaHei" if sys.platform == 'win32' else "Arial", font_size, "normal"),
+                header_font=("Microsoft YaHei" if sys.platform == 'win32' else "Arial", header_font_size, "bold"),
+                default_row_height=row_height,
             )
             self.sheet.pack(fill="both", expand=True)
 
