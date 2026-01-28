@@ -31,16 +31,18 @@ jobs:
         run: |
           python -m PyInstaller --name "WordTemplateFiller" --windowed --noconfirm --clean --hidden-import customtkinter --hidden-import pandas --hidden-import openpyxl --hidden-import numpy --hidden-import tksheet --exclude-module scipy --exclude-module matplotlib --exclude-module PIL --exclude-module PyQt5 --exclude-module PyQt6 --exclude-module PySide6 --exclude-module IPython --exclude-module jupyter --exclude-module notebook --exclude-module pytest --exclude-module sphinx --exclude-module sqlalchemy --collect-all customtkinter --add-data "src;src" src/main.py
 
-      - name: Rename output folder
+      - name: Package for download
         run: |
+          mkdir package
           Rename-Item -Path "dist/WordTemplateFiller" -NewName "WordTemplateFiller-Windows"
+          Move-Item -Path "dist/WordTemplateFiller-Windows" -Destination "package/"
         shell: pwsh
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: WordTemplateFiller-Windows
-          path: dist/WordTemplateFiller-Windows
+          path: package/
           retention-days: 30
 
       # 如果是 tag 触发，则创建 Release
@@ -48,7 +50,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v1
         with:
-          files: dist/WordTemplateFiller-Windows
+          files: package/WordTemplateFiller-Windows
           draft: false
           prerelease: false
         env:
