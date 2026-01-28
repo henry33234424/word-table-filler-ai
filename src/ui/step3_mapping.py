@@ -229,10 +229,17 @@ class Step3MappingFrame(ctk.CTkFrame):
         if not self.sheet or self._column_widths_initialized:
             return
 
-        self.sheet.column_width(column=0, width=350)
-        self.sheet.column_width(column=1, width=180)
-        self.sheet.column_width(column=2, width=180)
-        self.sheet.column_width(column=3, width=100)
+        # Windows 下使用更大的列宽（配合更大的字体）
+        if sys.platform == 'win32':
+            self.sheet.column_width(column=0, width=500)
+            self.sheet.column_width(column=1, width=260)
+            self.sheet.column_width(column=2, width=260)
+            self.sheet.column_width(column=3, width=140)
+        else:
+            self.sheet.column_width(column=0, width=350)
+            self.sheet.column_width(column=1, width=180)
+            self.sheet.column_width(column=2, width=180)
+            self.sheet.column_width(column=3, width=100)
         # 隐藏第5列（完整路径列）- 设置宽度为0
         self.sheet.column_width(column=4, width=0)
         self._column_widths_initialized = True
