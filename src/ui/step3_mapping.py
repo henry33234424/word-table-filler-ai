@@ -38,6 +38,11 @@ class Step3MappingFrame(ctk.CTkFrame):
         self.sheet = None
         self._column_widths_initialized = False  # 标记列宽是否已初始化
 
+        # 可调节的字体大小和行高
+        self._font_size = 11
+        self._row_height = 25
+        self._font_name = "Microsoft YaHei" if sys.platform == 'win32' else "Arial"
+
         self._create_widgets()
 
     def _create_widgets(self):
@@ -64,6 +69,24 @@ class Step3MappingFrame(ctk.CTkFrame):
         # 工具按钮
         btn_frame = ctk.CTkFrame(toolbar, fg_color="transparent")
         btn_frame.pack(side="right")
+
+        # Windows 上添加缩放按钮（解决 DPI 问题）
+        if sys.platform == 'win32':
+            ctk.CTkButton(
+                btn_frame,
+                text="A-",
+                command=self._zoom_out,
+                width=35,
+                fg_color="gray"
+            ).pack(side="left", padx=1)
+
+            ctk.CTkButton(
+                btn_frame,
+                text="A+",
+                command=self._zoom_in,
+                width=35,
+                fg_color="gray"
+            ).pack(side="left", padx=(1, 10))
 
         ctk.CTkButton(
             btn_frame,
@@ -705,3 +728,31 @@ class Step3MappingFrame(ctk.CTkFrame):
         excel_folder = state.get('excel_folder', '')
         if docx_path and excel_folder:
             save_mapping(docx_path, excel_folder, self.mapping_data)
+
+    def _zoom_in(self):
+        """放大表格（增大字体和行高）"""
+        if not self.sheet:
+            return
+        self._font_size = min(self._font_size + 1, 20)  # 最大 20
+        self._row_height = min(self._row_height + 3, 50)  # 最大 50
+        self._apply_zoom()
+
+    def _zoom_out(self):
+        """缩小表格（减小字体和行高）"""
+        if not self.sheet:
+            return
+        self._font_size = max(self._font_size - 1, 8)  # 最小 8
+        self._row_height = max(self._row_height - 3, 16)  # 最小 16
+        self._apply_zoom()
+
+    def _apply_zoom(self):
+        """应用缩放设置"""
+        if not self.sheet:
+            return
+        # 更新字体
+        self.sheet.font((self._font_name, self._font_size, "normal"))
+        self.sheet.header_font((self._font_name, self._font_size, "bold"))
+        # 更新所有行高
+        self.sheet.set_all_row_heights(self._row_height)
+        # 刷新显示
+        self.sheet.redraw()
