@@ -1,1 +1,1 @@
-"""Word 财务报表填充工具"""
+"""Excel-to-Word Template Filler -- Word表格模板填报工具"""

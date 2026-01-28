@@ -121,7 +121,7 @@ class WizardFrame(ctk.CTkFrame):
         # 标题
         title_label = ctk.CTkLabel(
             self,
-            text="Word 财务报表填充工具",
+            text="Excel-to-Word Template Filler -- Word表格模板填报工具",
             font=ctk.CTkFont(size=24, weight="bold")
         )
         title_label.pack(pady=(0, 10))

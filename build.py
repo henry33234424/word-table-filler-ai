@@ -20,7 +20,7 @@ def main():
     print("\n安装依赖...")
     subprocess.run([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
 
-    app_name = "财务报表填充工具"
+    app_name = "Word表格模板填报工具"
 
     # 使用 onedir 模式（启动更快）而不是 onefile
     cmd = [

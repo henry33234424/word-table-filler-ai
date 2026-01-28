@@ -1,5 +1,5 @@
 """
-Word 财务报表填充工具 - 主入口
+Excel-to-Word Template Filler -- Word表格模板填报工具
 """
 
 import sys

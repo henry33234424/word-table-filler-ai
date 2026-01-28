@@ -11,7 +11,7 @@ pip install -r requirements.txt
 
 # 打包
 pyinstaller \
-    --name "财务报表填充工具" \
+    --name "Word表格模板填报工具" \
     --windowed \
     --onefile \
     --add-data "src:src" \
@@ -23,4 +23,4 @@ pyinstaller \
     src/main.py
 
 echo "打包完成！"
-echo "输出文件: dist/财务报表填充工具"
+echo "输出文件: dist/Word表格模板填报工具"
