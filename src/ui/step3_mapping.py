@@ -70,24 +70,6 @@ class Step3MappingFrame(ctk.CTkFrame):
         btn_frame = ctk.CTkFrame(toolbar, fg_color="transparent")
         btn_frame.pack(side="right")
 
-        # Windows 上添加缩放按钮（解决 DPI 问题）
-        if sys.platform == 'win32':
-            ctk.CTkButton(
-                btn_frame,
-                text="A-",
-                command=self._zoom_out,
-                width=35,
-                fg_color="gray"
-            ).pack(side="left", padx=1)
-
-            ctk.CTkButton(
-                btn_frame,
-                text="A+",
-                command=self._zoom_in,
-                width=35,
-                fg_color="gray"
-            ).pack(side="left", padx=(1, 10))
-
         ctk.CTkButton(
             btn_frame,
             text="删除选中行",
@@ -115,6 +97,26 @@ class Step3MappingFrame(ctk.CTkFrame):
         # 搜索和筛选栏
         filter_frame = ctk.CTkFrame(self, fg_color="transparent")
         filter_frame.pack(fill="x", pady=(0, 5))
+
+        # Windows 上添加缩放按钮（解决 DPI 问题）
+        if sys.platform == 'win32':
+            ctk.CTkButton(
+                filter_frame,
+                text="A-",
+                command=self._zoom_out,
+                width=38,
+                fg_color="#2563eb",
+                hover_color="#1d4ed8"
+            ).pack(side="left", padx=(0, 2))
+
+            ctk.CTkButton(
+                filter_frame,
+                text="A+",
+                command=self._zoom_in,
+                width=38,
+                fg_color="#2563eb",
+                hover_color="#1d4ed8"
+            ).pack(side="left", padx=(0, 15))
 
         ctk.CTkLabel(filter_frame, text="搜索:").pack(side="left")
         self.search_entry = ctk.CTkEntry(filter_frame, width=150)
