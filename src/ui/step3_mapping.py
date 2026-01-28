@@ -39,8 +39,13 @@ class Step3MappingFrame(ctk.CTkFrame):
         self._column_widths_initialized = False  # 标记列宽是否已初始化
 
         # 可调节的字体大小和行高
-        self._font_size = 11
-        self._row_height = 25
+        # Windows 默认使用第3大的设置（字体18，行高44）
+        if sys.platform == 'win32':
+            self._font_size = 18
+            self._row_height = 44
+        else:
+            self._font_size = 11
+            self._row_height = 25
         self._font_name = "Microsoft YaHei" if sys.platform == 'win32' else "Arial"
 
         self._create_widgets()
@@ -53,14 +58,14 @@ class Step3MappingFrame(ctk.CTkFrame):
 
         ctk.CTkLabel(
             toolbar,
-            text="映射表（类 Excel 编辑）",
+            text="匹配表（类 Excel 编辑）",
             font=ctk.CTkFont(size=14, weight="bold")
         ).pack(side="left")
 
         # 提示
         tip_label = ctk.CTkLabel(
             toolbar,
-            text="提示：拖拽单元格内容修改映射 | Ctrl+C/V 复制粘贴 | Delete 删除行 | 双击编辑",
+            text="提示：拖拽单元格内容修改匹配 | Ctrl+C/V 复制粘贴 | Delete 删除行 | 双击编辑",
             font=ctk.CTkFont(size=11),
             text_color=("gray40", "gray60")
         )
@@ -80,7 +85,7 @@ class Step3MappingFrame(ctk.CTkFrame):
 
         ctk.CTkButton(
             btn_frame,
-            text="清除选中映射",
+            text="清除选中匹配",
             command=self._clear_selected_mapping,
             width=100,
             fg_color="gray"
@@ -141,14 +146,14 @@ class Step3MappingFrame(ctk.CTkFrame):
                 value=value, command=self._apply_filter
             ).pack(side="left", padx=3)
 
-        # 重置映射按钮
+        # 重置匹配按钮
         ctk.CTkButton(
-            filter_frame, text="清空全部映射", command=self._clear_all_mapping,
+            filter_frame, text="清空全部匹配", command=self._clear_all_mapping,
             width=100, fg_color="gray", hover_color="darkgray"
         ).pack(side="right", padx=5)
 
         ctk.CTkButton(
-            filter_frame, text="重置映射", command=self._reset_mapping,
+            filter_frame, text="重置匹配", command=self._reset_mapping,
             width=80, fg_color="gray", hover_color="darkgray"
         ).pack(side="right", padx=5)
 
@@ -159,19 +164,14 @@ class Step3MappingFrame(ctk.CTkFrame):
         # 创建 tksheet
         # 注意：第5列(索引4)是隐藏的完整路径列，用于保存原始Word路径
         if Sheet:
-            # 使用固定值，让 tksheet 和系统自动处理 DPI 缩放
-            if sys.platform == 'win32':
-                font_name = "Microsoft YaHei"
-            else:
-                font_name = "Arial"
-
             self.sheet = Sheet(
                 self.sheet_frame,
                 headers=["Word表格路径", "Excel文件名", "Sheet名", "匹配状态", "_full_path"],
                 show_row_index=True,
                 row_index_width=50,
-                font=(font_name, 11, "normal"),
-                header_font=(font_name, 11, "bold"),
+                font=(self._font_name, self._font_size, "normal"),
+                header_font=(self._font_name, self._font_size, "bold"),
+                default_row_height=self._row_height,
             )
             self.sheet.pack(fill="both", expand=True)
 
@@ -447,10 +447,10 @@ class Step3MappingFrame(ctk.CTkFrame):
         self._refresh_sheet()
 
     def _reset_mapping(self):
-        """重置映射（清空手工匹配，重新自动生成）"""
+        """重置匹配（清空手工匹配，重新自动生成）"""
         result = messagebox.askyesno(
             "确认重置",
-            "确定要重置映射吗？\n\n这将清空所有手工匹配，重新使用自动匹配生成映射表。"
+            "确定要重置匹配吗？\n\n这将清空所有手工匹配，重新使用自动匹配生成匹配表。"
         )
 
         if not result:
@@ -484,13 +484,13 @@ class Step3MappingFrame(ctk.CTkFrame):
             state['mapping_data'] = mapping_data
             self.mapping_data = mapping_data
             self._refresh_sheet()
-            messagebox.showinfo("完成", "映射已重置为自动匹配结果。")
+            messagebox.showinfo("完成", "匹配已重置为自动匹配结果。")
 
     def _clear_all_mapping(self):
-        """清空全部映射（将所有 Excel 映射清空，Excel 列为未使用状态，按大类分组）"""
+        """清空全部匹配（将所有 Excel 映射清空，Excel 列为未使用状态，按大类分组）"""
         result = messagebox.askyesno(
             "确认清空",
-            "确定要清空全部映射吗？\n\n这将清空所有映射关系，Word 表格变为未匹配，Excel 工作表变为未使用。"
+            "确定要清空全部匹配吗？\n\n这将清空所有匹配关系，Word 表格变为未匹配，Excel 工作表变为未使用。"
         )
 
         if not result:
@@ -553,7 +553,7 @@ class Step3MappingFrame(ctk.CTkFrame):
         self.mapping_data = new_mapping_data
         state['mapping_data'] = new_mapping_data
         self._refresh_sheet()
-        messagebox.showinfo("完成", "已清空全部映射。")
+        messagebox.showinfo("完成", "已清空全部匹配。")
 
     def _apply_filter(self):
         """应用筛选"""
@@ -655,7 +655,7 @@ class Step3MappingFrame(ctk.CTkFrame):
 
         selected = self.sheet.get_selected_rows()
         if not selected:
-            messagebox.showinfo("提示", "请先选中要清除映射的行")
+            messagebox.showinfo("提示", "请先选中要清除匹配的行")
             return
 
         data = self.sheet.get_sheet_data()
@@ -715,7 +715,7 @@ class Step3MappingFrame(ctk.CTkFrame):
         self._sync_from_sheet()
         valid_mappings = get_valid_mappings(self.mapping_data)
         if not valid_mappings:
-            messagebox.showwarning("警告", "没有有效的映射关系，请至少配置一个映射")
+            messagebox.showwarning("警告", "没有有效的匹配关系，请至少配置一个匹配")
             return False
         return True
 

@@ -13,7 +13,7 @@ class App(ctk.CTk):
         super().__init__()
 
         # 窗口设置
-        self.title("Word 财务报表填充工具")
+        self.title("Excel-to-Word Template Filler -- Word表格模板填报工具")
         self.geometry("1200x900")
         self.minsize(900, 700)
 

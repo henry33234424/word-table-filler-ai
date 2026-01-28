@@ -129,7 +129,7 @@ class WizardFrame(ctk.CTkFrame):
         # 步骤指示器
         self.step_indicator = StepIndicator(
             self,
-            steps=["选择文件", "映射规则", "编辑映射", "执行填充"]
+            steps=["选择文件", "匹配规则", "编辑匹配", "执行填充"]
         )
         self.step_indicator.pack(pady=20)
 
