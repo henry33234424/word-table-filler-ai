@@ -15,22 +15,6 @@ except ImportError:
     Sheet = None
 
 
-def get_dpi_scale():
-    """获取系统 DPI 缩放比例（相对于标准 96 DPI）"""
-    if sys.platform == 'win32':
-        try:
-            import ctypes
-            # 获取屏幕 DPI
-            user32 = ctypes.windll.user32
-            user32.SetProcessDPIAware()
-            dc = user32.GetDC(0)
-            gdi32 = ctypes.windll.gdi32
-            dpi = gdi32.GetDeviceCaps(dc, 88)  # LOGPIXELSX = 88
-            user32.ReleaseDC(0, dc)
-            return dpi / 96.0  # 标准 DPI 是 96
-        except Exception:
-            return 1.25  # Windows 默认假设 125% 缩放
-    return 1.0  # Mac/Linux 通常是 1.0
 
 from ..core.mapping import (
     get_word_tables,
@@ -53,11 +37,6 @@ class Step3MappingFrame(ctk.CTkFrame):
         self.excel_folder = ''
         self.sheet = None
         self._column_widths_initialized = False  # 标记列宽是否已初始化
-
-        # 根据 DPI 缩放比例动态计算行高
-        self._dpi_scale = get_dpi_scale()
-        base_row_height = 26  # 基础行高（96 DPI 下）
-        self._row_height = int(base_row_height * self._dpi_scale)
 
         self._create_widgets()
 
@@ -155,26 +134,19 @@ class Step3MappingFrame(ctk.CTkFrame):
         # 创建 tksheet
         # 注意：第5列(索引4)是隐藏的完整路径列，用于保存原始Word路径
         if Sheet:
-            # 根据平台和 DPI 缩放动态计算字体和尺寸
+            # 使用固定值，让 tksheet 和系统自动处理 DPI 缩放
             if sys.platform == 'win32':
                 font_name = "Microsoft YaHei"
             else:
                 font_name = "Arial"
 
-            # 基础字体大小 11，根据 DPI 缩放
-            base_font_size = 11
-            font_size = int(base_font_size * self._dpi_scale)
-            row_idx_width = int(50 * self._dpi_scale)
-
             self.sheet = Sheet(
                 self.sheet_frame,
                 headers=["Word表格路径", "Excel文件名", "Sheet名", "匹配状态", "_full_path"],
                 show_row_index=True,
-                row_index_width=row_idx_width,
-                font=(font_name, font_size, "normal"),
-                header_font=(font_name, font_size, "bold"),
-                default_row_height=self._row_height,
-                default_header_height=self._row_height + 4,
+                row_index_width=50,
+                font=(font_name, 11, "normal"),
+                header_font=(font_name, 11, "bold"),
             )
             self.sheet.pack(fill="both", expand=True)
 
@@ -228,15 +200,14 @@ class Step3MappingFrame(ctk.CTkFrame):
         )
 
     def _set_column_widths(self):
-        """设置默认列宽（仅首次），根据 DPI 缩放"""
+        """设置默认列宽（仅首次）"""
         if not self.sheet or self._column_widths_initialized:
             return
 
-        scale = self._dpi_scale
-        self.sheet.column_width(column=0, width=int(350 * scale))
-        self.sheet.column_width(column=1, width=int(180 * scale))
-        self.sheet.column_width(column=2, width=int(180 * scale))
-        self.sheet.column_width(column=3, width=int(100 * scale))
+        self.sheet.column_width(column=0, width=350)
+        self.sheet.column_width(column=1, width=180)
+        self.sheet.column_width(column=2, width=180)
+        self.sheet.column_width(column=3, width=100)
         # 隐藏第5列（完整路径列）- 设置宽度为0
         self.sheet.column_width(column=4, width=0)
         self._column_widths_initialized = True
@@ -415,10 +386,6 @@ class Step3MappingFrame(ctk.CTkFrame):
         # 更新表格（不重置列宽）
         self.sheet.set_sheet_data(rows, reset_col_positions=False)
         self._set_column_widths()  # 只在首次设置默认列宽
-
-        # 强制设置所有行高（解决 Windows DPI 问题）
-        if rows:
-            self.sheet.set_all_row_heights(self._row_height)
 
         self._update_stats()
 
