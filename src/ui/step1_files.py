@@ -49,17 +49,17 @@ class Step1FilesFrame(ctk.CTkFrame):
 
     def _create_widgets(self):
         """创建组件"""
+        # 主要内容区域（可滚动，用于低分辨率屏幕）
+        content = ctk.CTkScrollableFrame(self, fg_color="transparent")
+        content.pack(fill="both", expand=True, padx=50)
+
         # 说明文字
         intro_label = ctk.CTkLabel(
-            self,
+            content,
             text="请选择 Word 模板文件和 Excel 数据文件夹",
             font=ctk.CTkFont(size=16)
         )
         intro_label.pack(pady=(20, 30))
-
-        # 主要内容区域
-        content = ctk.CTkFrame(self, fg_color="transparent")
-        content.pack(fill="both", expand=True, padx=50)
 
         # Word 文件选择
         word_frame = ctk.CTkFrame(content)

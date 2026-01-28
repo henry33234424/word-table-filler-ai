@@ -32,17 +32,21 @@ class Step4ExecuteFrame(ctk.CTkFrame):
 
     def _create_widgets(self):
         """创建组件"""
+        # 主要内容区域（可滚动，用于低分辨率屏幕）
+        self.content = ctk.CTkScrollableFrame(self, fg_color="transparent")
+        self.content.pack(fill="both", expand=True, padx=50)
+
         # 标题
         self.title_label = ctk.CTkLabel(
-            self,
+            self.content,
             text="准备开始填充",
             font=ctk.CTkFont(size=18, weight="bold")
         )
         self.title_label.pack(pady=(20, 10))
 
         # 摘要信息
-        self.summary_frame = ctk.CTkFrame(self)
-        self.summary_frame.pack(fill="x", padx=50, pady=10)
+        self.summary_frame = ctk.CTkFrame(self.content)
+        self.summary_frame.pack(fill="x", pady=10)
 
         self.summary_label = ctk.CTkLabel(
             self.summary_frame,
@@ -54,8 +58,8 @@ class Step4ExecuteFrame(ctk.CTkFrame):
         self.summary_label.pack(padx=20, pady=15, fill="x")
 
         # 进度条
-        self.progress_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.progress_frame.pack(fill="x", padx=50, pady=20)
+        self.progress_frame = ctk.CTkFrame(self.content, fg_color="transparent")
+        self.progress_frame.pack(fill="x", pady=20)
 
         self.progress_label = ctk.CTkLabel(
             self.progress_frame,
@@ -69,8 +73,8 @@ class Step4ExecuteFrame(ctk.CTkFrame):
         self.progress_bar.set(0)
 
         # 按钮区域（放在日志上面，确保可见）
-        self.result_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.result_frame.pack(fill="x", padx=50, pady=10)
+        self.result_frame = ctk.CTkFrame(self.content, fg_color="transparent")
+        self.result_frame.pack(fill="x", pady=10)
 
         # 开始按钮
         self.start_button = ctk.CTkButton(
@@ -103,8 +107,8 @@ class Step4ExecuteFrame(ctk.CTkFrame):
         self.open_folder_btn.pack(side="left", padx=10)
 
         # 日志区域（放在按钮下面）
-        self.log_frame = ctk.CTkFrame(self)
-        self.log_frame.pack(fill="both", expand=True, padx=50, pady=(0, 10))
+        self.log_frame = ctk.CTkFrame(self.content)
+        self.log_frame.pack(fill="both", expand=True, pady=(0, 10))
 
         ctk.CTkLabel(
             self.log_frame,
