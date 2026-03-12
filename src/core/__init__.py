@@ -3,6 +3,8 @@
 - word_parser: Word XML 解析
 - mapping: 映射表生成与管理
 - filler: 表格填充逻辑
+- ai_matcher: AI 语义匹配（v0.3 新增）
+- model_manager: 模型管理（v0.3 新增）
 """
 
 from .word_parser import (

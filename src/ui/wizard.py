@@ -126,10 +126,10 @@ class WizardFrame(ctk.CTkFrame):
         )
         title_label.pack(pady=(0, 10))
 
-        # 步骤指示器
+        # 步骤指示器（v0.3：简化为2步）
         self.step_indicator = StepIndicator(
             self,
-            steps=["选择文件", "匹配规则", "编辑匹配", "执行填充"]
+            steps=["选择文件", "AI匹配 + 填充"]
         )
         self.step_indicator.pack(pady=20)
 
@@ -158,18 +158,14 @@ class WizardFrame(ctk.CTkFrame):
         self.content_frame.pack(fill="both", expand=True, pady=10)
 
     def _create_steps(self):
-        """创建步骤页面"""
+        """创建步骤页面（v0.3：简化为2步）"""
         from .step1_files import Step1FilesFrame
-        from .step2_rules import Step2RulesFrame
-        from .step3_mapping import Step3MappingFrame
-        from .step4_execute import Step4ExecuteFrame
+        from .step2_execute import Step2ExecuteFrame
 
         step1 = Step1FilesFrame(self.content_frame, self)
-        step2 = Step2RulesFrame(self.content_frame, self)
-        step3 = Step3MappingFrame(self.content_frame, self)
-        step4 = Step4ExecuteFrame(self.content_frame, self)
+        step2 = Step2ExecuteFrame(self.content_frame, self)
 
-        self.step_frames = [step1, step2, step3, step4]
+        self.step_frames = [step1, step2]
 
     def show_step(self, step_index):
         """显示指定步骤"""
@@ -255,17 +251,15 @@ class WizardFrame(ctk.CTkFrame):
         self.state['mapping_data'] = []
         self.state['word_tables'] = []
         self.state['excel_sheets'] = []
-        self.state['_mapping_needs_refresh'] = True
 
         # 清除追踪变量
         keys_to_remove = [k for k in self.state.keys() if k.startswith('_last_')]
         for key in keys_to_remove:
             del self.state[key]
 
-        # 重置 step4 (执行填充) 的完成状态
-        step4 = self.step_frames[3]
-        step4.is_complete = False
-        step4._last_mapping_hash = None
+        # 重置 step2 (执行填充) 的完成状态
+        step2 = self.step_frames[1]
+        step2.is_complete = False
 
         # 回到 step1
         self.show_step(0)
